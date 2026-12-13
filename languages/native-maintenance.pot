@@ -2,28 +2,33 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Native Maintenance 1.0.0\n"
+"Project-Id-Version: Native Maintenance 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/native-maintenance\n"
-"Last-Translator: Dhimas Kirana <me@dhimaskirana.com>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"POT-Creation-Date: 2026-12-11 08:55+0000\n"
+"Last-Translator: Dhimas Kirana <hey.dhimaskirana@gmail.com>\n"
+"Language-Team: \n"
+"Language: \n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2023-05-28T04:54:48+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.7.1\n"
-"X-Domain: native-maintenance\n"
+"X-Generator: Loco https://localise.biz/\n"
+"X-Loco-Version: 2.8.11; wp-7.2; php-8.3.37\n"
+"X-Domain: native-maintenance"
 
-#. Plugin Name of the plugin
-msgid "Native Maintenance"
-msgstr ""
-
-#. Plugin URI of the plugin
-msgid "https://www.dhimaskirana/native-maintenance/"
+#. 1: Home URL, 2: Site name
+#: native-maintenance.php:71
+#, php-format
+msgid ""
+"<h1>Website Under Maintenance</h1><p><a href=\"%1$s\">%2$s</a> is currently "
+"undergoing scheduled maintenance.</p><p>We have got some exciting updates "
+"lined up for you. We will be back online shortly!</p><p>Thank you.</p>"
 msgstr ""
 
 #. Description of the plugin
-msgid "A super simple maintenance mode plugin using native maintenance mode WordPress."
+msgid ""
+"A super simple maintenance mode plugin using WordPress native wp_die() "
+"screen."
 msgstr ""
 
 #. Author of the plugin
@@ -34,11 +39,22 @@ msgstr ""
 msgid "https://www.dhimaskirana.com/"
 msgstr ""
 
-#. translators: 1: Home url 2: Name of blog
-#: native-maintenance.php:61
-msgid "<h1>Website Under Maintenance</h1><br /><a href=\"%1$s\">%2$s</a> is currently undergoing scheduled maintenance.<br />We have got some exciting updates lined up for you. We will be back online!<br /><br />Thank you."
+#. URI of the plugin
+msgid "https://www.dhimaskirana.com/native-maintenance/"
 msgstr ""
 
-#: native-maintenance.php:68
+#: native-maintenance.php:139
+msgid "Maintenance Mode Active"
+msgstr ""
+
+#. Name of the plugin
+msgid "Native Maintenance"
+msgstr ""
+
+#: native-maintenance.php:56
 msgid "Website Under Maintenance"
+msgstr ""
+
+#: native-maintenance.php:142
+msgid "Your site is currently hidden from visitors. Click to manage plugins."
 msgstr ""
