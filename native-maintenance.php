@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name:       Native Maintenance
  * Plugin URI:        https://www.dhimaskirana.com/native-maintenance/
@@ -11,6 +12,7 @@
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       native-maintenance
+ * Domain Path:       /languages
  */
 
 declare(strict_types=1);
@@ -28,11 +30,20 @@ if (! class_exists('Native_Maintenance')) {
         public string $version = self::VERSION;
 
         public function __construct() {
+            add_action('init', [$this, 'load_textdomain']);
             add_action('template_redirect', [$this, 'render_maintenance_page'], 1);
             add_filter('rest_authentication_errors', [$this, 'restrict_rest_api'], 99);
             add_action('admin_bar_menu', [$this, 'add_admin_bar_indicator'], 100);
             add_action('wp_head', [$this, 'render_admin_bar_styles']);
             add_action('admin_head', [$this, 'render_admin_bar_styles']);
+        }
+
+        public function load_textdomain(): void {
+            load_plugin_textdomain(
+                'native-maintenance',
+                false,
+                dirname(plugin_basename(__FILE__)) . '/languages'
+            );
         }
 
         private function is_login_or_register_page(): bool {
@@ -188,7 +199,7 @@ if (! class_exists('Native_Maintenance')) {
             if (! is_admin_bar_showing() || ! current_user_can('manage_options')) {
                 return;
             }
-            ?>
+?>
             <style id="native-maintenance-admin-bar-css">
                 #wpadminbar #wp-admin-bar-native-maintenance-status > .ab-item {
                     background-color: #d63638 !important;
@@ -212,7 +223,7 @@ if (! class_exists('Native_Maintenance')) {
                     background-color: #ffffff;
                 }
             </style>
-            <?php
+<?php
         }
     }
 

@@ -1,10 +1,11 @@
-# Copyright (C) 2023 Dhimas Kirana
+# Copyright (C) 2026 Dhimas Kirana
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Native Maintenance 1.1.0\n"
+"Project-Id-Version: Native Maintenance\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/native-maintenance\n"
-"POT-Creation-Date: 2026-12-11 08:55+0000\n"
+"POT-Creation-Date: 2026-12-13 06:15+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Dhimas Kirana <hey.dhimaskirana@gmail.com>\n"
 "Language-Team: \n"
 "Language: \n"
@@ -13,11 +14,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Loco https://localise.biz/\n"
-"X-Loco-Version: 2.8.11; wp-7.2; php-8.3.37\n"
+"X-Loco-Version: 2.8.11; wp-7.2; php-8.5.13\n"
 "X-Domain: native-maintenance"
 
 #. 1: Home URL, 2: Site name
-#: native-maintenance.php:71
+#: native-maintenance.php:75
 #, php-format
 msgid ""
 "<h1>Website Under Maintenance</h1><p><a href=\"%1$s\">%2$s</a> is currently "
@@ -43,7 +44,7 @@ msgstr ""
 msgid "https://www.dhimaskirana.com/native-maintenance/"
 msgstr ""
 
-#: native-maintenance.php:139
+#: native-maintenance.php:178
 msgid "Maintenance Mode Active"
 msgstr ""
 
@@ -51,10 +52,14 @@ msgstr ""
 msgid "Native Maintenance"
 msgstr ""
 
-#: native-maintenance.php:56
+#: native-maintenance.php:131
+msgid "The website is currently undergoing scheduled maintenance."
+msgstr ""
+
+#: native-maintenance.php:60
 msgid "Website Under Maintenance"
 msgstr ""
 
-#: native-maintenance.php:142
+#: native-maintenance.php:181
 msgid "Your site is currently hidden from visitors. Click to manage plugins."
 msgstr ""
