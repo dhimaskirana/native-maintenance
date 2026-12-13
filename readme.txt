@@ -2,10 +2,10 @@
 Contributors: dhmskrn
 Donate link: https://paypal.me/dhimaskirana
 Tags: coming soon, coming soon page, maintenance, maintenance mode, under construction
-Requires at least: 5.2
-Tested up to: 6.7
-Requires PHP: 7.4
-Stable tag: 1.1.0
+Requires at least: 7.2
+Tested up to: 7.2
+Requires PHP: 8.5
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,8 +23,9 @@ There are no bloated settings pages, database tables, or external assets. When m
 * Zero configuration required—activate to enable, deactivate to disable
 * Administrators (`manage_options`) can still browse both the front end and back end normally
 * Visual red indicator badge in the WordPress Admin Bar so you never forget maintenance mode is active
-* Sends proper `503 Service Unavailable` and `Retry-After` HTTP headers so search engines know downtime is temporary
-* Developer-friendly filter hooks for customizing messages, titles, headers, and bypass rules
+* Sends proper `503 Service Unavailable`, `Retry-After`, and `no-cache` HTTP headers so search engines and CDNs handle downtime properly
+* Automatically restricts public REST API endpoints with a `503` status while maintenance mode is active
+* Developer-friendly filter hooks for customizing messages, titles, headers, REST API access, and bypass rules
 
 == Installation ==
 
@@ -46,10 +47,13 @@ Alternatively, install directly from the WordPress Plugin Directory:
 Yes. Logged-in users with the `manage_options` capability (Administrators) bypass the maintenance screen automatically and see a red **Maintenance Mode Active** indicator in the Admin Bar.
 
 = Will maintenance mode hurt my SEO? =
-No. The plugin returns an HTTP `503 Service Unavailable` status code along with a `Retry-After` header (defaulting to 3600 seconds), signaling search engine crawlers to check back later without de-indexing your pages.
+No. The plugin returns an HTTP `503 Service Unavailable` status code along with a `Retry-After` header (defaulting to 3600 seconds) and `no-cache` headers, signaling search engine crawlers and caching proxies not to cache or de-index your pages.
+
+= Does this also protect public REST API endpoints during maintenance? =
+Yes. By default, unauthenticated requests to the WordPress REST API return a `503` `rest_maintenance_mode` error while the plugin is active. You can override this behavior via the `native_maintenance_block_rest_api` filter.
 
 = How can I customize the maintenance screen without a settings page? =
-You can customize the text, page title, `Retry-After` duration, and user bypass rules using the built-in WordPress filter hooks documented in the Developer Documentation section below.
+You can customize the text, page title, `Retry-After` duration, REST API restriction, and user bypass rules using the built-in WordPress filter hooks documented in the Developer Documentation section below.
 
 == Screenshots ==
 
@@ -97,7 +101,7 @@ add_filter( 'native_maintenance_can_bypass', function ( bool $can_bypass ): bool
 	}
 
 	// Allow a specific developer IP address.
-	$allowed_ips = array( '203.0.113.42' );
+	$allowed_ips = [ '203.0.113.42' ];
 	$remote_ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 	if ( in_array( $remote_ip, $allowed_ips, true ) ) {
 		return true;
@@ -128,12 +132,29 @@ add_filter( 'native_maintenance_wp_die_args', function ( array $args ): array {
 } );
 `
 
+= 6. Allow Public REST API Access During Maintenance (`native_maintenance_block_rest_api`) =
+
+By default, unauthenticated REST API requests receive a `503` response. Return `false` to keep public REST endpoints accessible:
+
+`
+add_filter( 'native_maintenance_block_rest_api', '__return_false' );
+`
+
 == Upgrade Notice ==
+
+= 1.2.0 =
+Updates minimum requirements to WordPress 7.2 and PHP 8.5, adds no-cache headers, and restricts unauthenticated REST API requests during maintenance mode.
 
 = 1.1.0 =
 Fixes an issue where logged-in administrators were blocked on the front end, adds a red Maintenance Mode Active indicator in the Admin Bar, sends the Retry-After HTTP header, and introduces developer filter hooks.
 
 == Changelog ==
+
+= 1.2.0 =
+* Security & Compatibility: Raised minimum requirements to WordPress 7.2 and PHP 8.5, and declared `strict_types=1`.
+* Added: Automatic `503` restriction for unauthenticated REST API requests during maintenance mode (configurable via `native_maintenance_block_rest_api`).
+* Added: `nocache_headers()` call prior to `wp_die()` to prevent caching proxies and CDNs from caching the maintenance page.
+* Improved: Modernized codebase to PHP 8.5 standards (typed class constants, `final` class declaration, and short array syntax).
 
 = 1.1.0 =
 * Fixed: Allow logged-in administrators (`manage_options`) to browse the front end while maintenance mode is active.

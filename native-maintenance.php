@@ -1,12 +1,11 @@
 <?php
-
 /**
  * Plugin Name:       Native Maintenance
  * Plugin URI:        https://www.dhimaskirana.com/native-maintenance/
  * Description:       A super simple maintenance mode plugin using WordPress native wp_die() screen.
- * Version:           1.1.0
- * Requires at least: 5.2
- * Requires PHP:      7.4
+ * Version:           1.2.0
+ * Requires at least: 7.2
+ * Requires PHP:      8.5
  * Author:            Dhimas Kirana
  * Author URI:        https://www.dhimaskirana.com/
  * License:           GPL v2 or later
@@ -14,26 +13,31 @@
  * Text Domain:       native-maintenance
  */
 
+declare(strict_types=1);
+
 if (! defined('ABSPATH')) {
     exit;
 }
 
 if (! class_exists('Native_Maintenance')) {
 
-    class Native_Maintenance {
+    final class Native_Maintenance {
 
-        public string $version = '1.1.0';
+        public const string VERSION = '1.2.0';
+
+        public string $version = self::VERSION;
 
         public function __construct() {
-            add_action('template_redirect', array($this, 'render_maintenance_page'), 1);
-            add_action('admin_bar_menu', array($this, 'add_admin_bar_indicator'), 100);
-            add_action('wp_head', array($this, 'render_admin_bar_styles'));
-            add_action('admin_head', array($this, 'render_admin_bar_styles'));
+            add_action('template_redirect', [$this, 'render_maintenance_page'], 1);
+            add_filter('rest_authentication_errors', [$this, 'restrict_rest_api'], 99);
+            add_action('admin_bar_menu', [$this, 'add_admin_bar_indicator'], 100);
+            add_action('wp_head', [$this, 'render_admin_bar_styles']);
+            add_action('admin_head', [$this, 'render_admin_bar_styles']);
         }
 
         private function is_login_or_register_page(): bool {
             global $pagenow;
-            return in_array($pagenow, array('wp-login.php', 'wp-register.php'), true);
+            return in_array($pagenow, ['wp-login.php', 'wp-register.php'], true);
         }
 
         private function can_bypass_maintenance(): bool {
@@ -96,10 +100,45 @@ if (! class_exists('Native_Maintenance')) {
             return absint(apply_filters('native_maintenance_retry_after', 3600));
         }
 
+        /**
+         * Restrict unauthenticated REST API access while maintenance mode is active.
+         *
+         * @since 1.2.0
+         *
+         * @param \WP_Error|true|null $result Current authentication result.
+         * @return \WP_Error|true|null
+         */
+        public function restrict_rest_api(\WP_Error|bool|null $result): \WP_Error|bool|null {
+            if (is_wp_error($result) || $this->can_bypass_maintenance()) {
+                return $result;
+            }
+
+            /**
+             * Filter whether public REST API requests should be blocked during maintenance mode.
+             *
+             * @since 1.2.0
+             *
+             * @param bool $block_rest Whether to block unauthenticated REST API requests. Default true.
+             */
+            $block_rest = (bool) apply_filters('native_maintenance_block_rest_api', true);
+
+            if (! $block_rest) {
+                return $result;
+            }
+
+            return new \WP_Error(
+                'rest_maintenance_mode',
+                __('The website is currently undergoing scheduled maintenance.', 'native-maintenance'),
+                ['status' => 503]
+            );
+        }
+
         public function render_maintenance_page(): void {
             if ($this->can_bypass_maintenance()) {
                 return;
             }
+
+            nocache_headers();
 
             $retry_after = $this->get_retry_after();
             if (! headers_sent() && $retry_after > 0) {
@@ -111,14 +150,14 @@ if (! class_exists('Native_Maintenance')) {
              *
              * @since 1.1.0
              *
-             * @param array $args Default wp_die() arguments.
+             * @param array<string, mixed> $args Default wp_die() arguments.
              */
             $args = apply_filters(
                 'native_maintenance_wp_die_args',
-                array(
+                [
                     'response'  => 503,
                     'back_link' => false,
-                )
+                ]
             );
 
             wp_die(
@@ -134,14 +173,14 @@ if (! class_exists('Native_Maintenance')) {
             }
 
             $wp_admin_bar->add_node(
-                array(
+                [
                     'id'    => 'native-maintenance-status',
                     'title' => '<span class="nm-dot" aria-hidden="true"></span>' . esc_html__('Maintenance Mode Active', 'native-maintenance'),
                     'href'  => admin_url('plugins.php'),
-                    'meta'  => array(
+                    'meta'  => [
                         'title' => esc_attr__('Your site is currently hidden from visitors. Click to manage plugins.', 'native-maintenance'),
-                    ),
-                )
+                    ],
+                ]
             );
         }
 
@@ -149,9 +188,9 @@ if (! class_exists('Native_Maintenance')) {
             if (! is_admin_bar_showing() || ! current_user_can('manage_options')) {
                 return;
             }
-?>
+            ?>
             <style id="native-maintenance-admin-bar-css">
-                #wpadminbar #wp-admin-bar-native-maintenance-status>.ab-item {
+                #wpadminbar #wp-admin-bar-native-maintenance-status > .ab-item {
                     background-color: #d63638 !important;
                     color: #ffffff !important;
                     font-weight: 600;
@@ -160,7 +199,7 @@ if (! class_exists('Native_Maintenance')) {
                     gap: 6px;
                 }
 
-                #wpadminbar #wp-admin-bar-native-maintenance-status:hover>.ab-item {
+                #wpadminbar #wp-admin-bar-native-maintenance-status:hover > .ab-item {
                     background-color: #b32d2e !important;
                     color: #ffffff !important;
                 }
@@ -173,7 +212,7 @@ if (! class_exists('Native_Maintenance')) {
                     background-color: #ffffff;
                 }
             </style>
-<?php
+            <?php
         }
     }
 
